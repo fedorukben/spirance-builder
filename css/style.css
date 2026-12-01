@@ -41,7 +41,8 @@ em{font-style:italic}
 .link.danger:hover{color:var(--ochre-b)}
 
 /* Panels */
-main{padding:48px 24px 64px}
+main.wrap{padding-top:56px;padding-bottom:80px}
+.steps{scroll-margin-top:0}
 .panel-head{display:flex;gap:24px;align-items:flex-start;margin-bottom:32px}
 .big-n{font-family:var(--head);font-weight:700;font-size:5rem;line-height:.8;color:var(--ochre)}
 .panel-head h2{font-size:2.4rem;margin-bottom:10px}

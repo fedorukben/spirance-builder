@@ -46,7 +46,9 @@
 
   /* ---------- Steps ---------- */
   function go(n, noScroll) {
-    S.step = n; save();
+    S.step = n;
+    if (n === 2 && !noScroll) S.visitedDesign = true;
+    save();
     $$('.panel').forEach(function (p) { p.hidden = Number(p.dataset.panel) !== n; });
     $$('.step').forEach(function (b) {
       const k = Number(b.dataset.step);
@@ -59,7 +61,7 @@
   function markDone() {
     const done = {
       1: !!(S.title.trim() || S.material.trim()),
-      2: true,
+      2: !!S.visitedDesign,
       3: Object.keys(S.answers).some(function (k) { return (S.answers[k] || '').trim(); }),
       4: !!S.spirance.trim(),
       5: S.chat.length > 0
@@ -215,7 +217,7 @@
   $('loadExample').addEventListener('click', function () {
     if (hasWork() && !confirm('Replace your current work with the Induction by Inquiry example?')) return;
     const ex = JSON.parse(JSON.stringify(D.example));
-    S = Object.assign(blank(), ex); save(); renderAll(); go(1); toast('Example loaded');
+    S = Object.assign(blank(), ex, { visitedDesign: true }); save(); renderAll(); go(1); toast('Example loaded');
   });
   $('clearAll').addEventListener('click', function () {
     if (!confirm('Clear all work in this builder? Save a project file first if you want to keep it.')) return;
