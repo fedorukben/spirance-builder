@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirance builder · Fedoruk Publishing</title>
+<meta name="description" content="Build a spirance: a set of instructions that lets an AI model teach in the spirit of a particular book or course.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Fedoruk Publishing</p>
+    <h1>Spirance builder</h1>
+    <p class="lede">A spirance is a set of instructions that lets an AI model teach in the spirit of a particular book or course. It does not reproduce the content. It encodes the pedagogy behind it: the sequence of ideas, the reasons for that sequence, and the way the author guides students.</p>
+    <p class="lede small">The word comes from the Latin <em>spirare</em>, “to breathe.” This builder walks you through writing one for your own material in five steps.</p>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Steps">
+  <div class="wrap steps-inner">
+    <button class="step" data-step="1"><span class="n">1</span>Material</button>
+    <button class="step" data-step="2"><span class="n">2</span>Design</button>
+    <button class="step" data-step="3"><span class="n">3</span>Interview</button>
+    <button class="step" data-step="4"><span class="n">4</span>Compile</button>
+    <button class="step" data-step="5"><span class="n">5</span>Test</button>
+    <span class="spacer"></span>
+    <div class="file-actions">
+      <button class="link" id="exportProject" title="Download your work as a project file">Save project</button>
+      <label class="link" title="Open a saved project file">Open project<input type="file" id="importProject" accept=".json,application/json" hidden></label>
+      <button class="link" id="loadExample">Load example</button>
+      <button class="link danger" id="clearAll">Clear</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- Step 1 -->
+  <section class="panel" data-panel="1">
+    <div class="panel-head">
+      <span class="big-n">1</span>
+      <div>
+        <h2>Material</h2>
+        <p>Describe what the spirance teaches. Paste a syllabus, a chapter, or your own notes. The spirance holds this privately; it never recites it to the student.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <label class="field">Title of the book or course
+        <input type="text" id="title" placeholder="e.g. Induction by Inquiry">
+      </label>
+      <label class="field">It is a
+        <select id="kind">
+          <option value="book">Book</option>
+          <option value="course">Course</option>
+          <option value="unit">Unit or module</option>
+          <option value="workshop">Workshop</option>
+        </select>
+      </label>
+      <label class="field">Who the students are
+        <input type="text" id="audience" placeholder="e.g. first-year university students">
+      </label>
+      <label class="field">What they already know
+        <input type="text" id="prereq" placeholder="e.g. high-school algebra only">
+      </label>
+    </div>
+
+    <label class="field">Material
+      <textarea id="material" rows="14" placeholder="Paste text here, or load .txt and .md files below."></textarea>
+    </label>
+    <div class="row">
+      <label class="btn ghost">Load text files<input type="file" id="materialFiles" accept=".txt,.md,.tex,.markdown,text/plain" multiple hidden></label>
+      <span class="meta" id="materialCount"></span>
+    </div>
+
+    <fieldset class="checks">
+      <label><input type="checkbox" id="includeMaterial" checked> Include the material in the compiled spirance (as a private reference)</label>
+      <label><input type="checkbox" id="anonymous" checked> The spirance stands alone: it does not name the book, course or author</label>
+    </fieldset>
+
+    <div class="nav-row"><span></span><button class="btn" data-go="2">Next: design</button></div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="panel" data-panel="2" hidden>
+    <div class="panel-head">
+      <span class="big-n">2</span>
+      <div>
+        <h2>Design</h2>
+        <p>Each dial is one axis of the design space for a teaching agent. Set each one independently. The defaults are the positions used in the <em>By Inquiry</em> spirances.</p>
+      </div>
+    </div>
+    <div id="dials" class="dials"></div>
+
+    <h3 class="sub">Fixed in this version</h3>
+    <p class="meta">These axes are part of the design space, but this builder cannot move them yet. They are written into the spirance so the model knows its own limits.</p>
+    <div id="fixedDials" class="dials fixed"></div>
+
+    <div class="nav-row"><button class="btn ghost" data-go="1">Back</button><button class="btn" data-go="3">Next: interview</button></div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="panel" data-panel="3" hidden>
+    <div class="panel-head">
+      <span class="big-n">3</span>
+      <div>
+        <h2>Interview</h2>
+        <p>Most of what makes your teaching yours is tacit. Answer these in your own words, as you would to a colleague. Leave any blank that do not apply. Short answers are fine.</p>
+      </div>
+    </div>
+    <div id="questions" class="questions"></div>
+
+    <h3 class="sub">Your own questions</h3>
+    <div id="custom" class="questions"></div>
+    <button class="btn ghost" id="addCustom">Add a question</button>
+
+    <div class="nav-row"><button class="btn ghost" data-go="2">Back</button><button class="btn" data-go="4" id="toCompile">Next: compile</button></div>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="panel" data-panel="4" hidden>
+    <div class="panel-head">
+      <span class="big-n">4</span>
+      <div>
+        <h2>Compile</h2>
+        <p>The dials and your answers are compiled into a spirance with two layers: a <code>&lt;core&gt;</code> layer for the teaching stance and a <code>&lt;subject&gt;</code> layer for this material. The text is editable. The spirance is the positions you chose; this text is one way of writing them down for today’s models.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="compile">Compile from steps 1 to 3</button>
+      <button class="btn ghost" id="restorePrev" disabled>Restore previous version</button>
+      <span class="meta" id="spirStats"></span>
+    </div>
+    <textarea id="spirance" rows="26" class="mono" spellcheck="false" placeholder="Compile to see your spirance here."></textarea>
+    <div class="row">
+      <button class="btn ghost" id="copySpir">Copy</button>
+      <button class="btn ghost" id="dlMd">Download .md</button>
+      <button class="btn ghost" id="dlTxt">Download .txt</button>
+      <span class="meta" id="copyStatus"></span>
+    </div>
+
+    <div class="card">
+      <h3>Using a spirance</h3>
+      <p>Paste the spirance into the place your AI tool keeps standing instructions: the instructions of a Claude Project, a custom GPT, a Gemini Gem, or the system prompt of an API call. Then the student opens a conversation and starts asking. Step 5 lets you try it here first.</p>
+    </div>
+
+    <div class="nav-row"><button class="btn ghost" data-go="3">Back</button><button class="btn" data-go="5">Next: test</button></div>
+  </section>
+
+  <!-- Step 5 -->
+  <section class="panel" data-panel="5" hidden>
+    <div class="panel-head">
+      <span class="big-n">5</span>
+      <div>
+        <h2>Test</h2>
+        <p>Talk to the spirance yourself, as a student would, or let a simulated student do it. Then check the conversation against your dials and, if something went wrong, describe what should have happened and have the spirance revised.</p>
+      </div>
+    </div>
+
+    <details class="card keybox" id="keyBox">
+      <summary>Connection <span class="meta" id="keyState"></span></summary>
+      <p class="meta">Testing calls the Anthropic API directly from your browser with your own API key. The key goes only to <code>api.anthropic.com</code>; this site has no server and never sees it. Usage is billed to your Anthropic account.</p>
+      <div class="grid2">
+        <label class="field">Anthropic API key
+          <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…">
+        </label>
+        <label class="field">Model
+          <input type="text" id="model" list="models" value="claude-sonnet-5-5">
+          <datalist id="models">
+            <option value="claude-opus-5-5"></option>
+            <option value="claude-sonnet-5-5"></option>
+            <option value="claude-haiku-5-5"></option>
+          </datalist>
+        </label>
+      </div>
+      <label class="inline"><input type="checkbox" id="rememberKey"> Remember the key on this device (otherwise it is forgotten when the tab closes)</label>
+    </details>
+
+    <div class="test-grid">
+      <div class="chat-col">
+        <div id="chat" class="chat" aria-live="polite"><p class="empty">No conversation yet.</p></div>
+        <div class="composer">
+          <textarea id="studentMsg" rows="3" placeholder="Write as a student. Ctrl+Enter sends."></textarea>
+          <div class="row">
+            <button class="btn" id="send">Send</button>
+            <button class="btn ghost" id="newChat">New conversation</button>
+            <span class="meta" id="tStatus"></span>
+          </div>
+        </div>
+      </div>
+      <aside class="side-col">
+        <div class="card">
+          <h3>Simulated student</h3>
+          <label class="field">Persona
+            <select id="persona"></select>
+          </label>
+          <p class="meta" id="personaDesc"></p>
+          <label class="field">Exchanges to run
+            <input type="number" id="turns" min="1" max="10" value="4">
+          </label>
+          <button class="btn" id="simulate">Run</button>
+          <button class="btn ghost" id="stopSim" disabled>Stop</button>
+        </div>
+        <div class="card">
+          <h3>Check against the dials</h3>
+          <button class="btn ghost" id="audit">Check this conversation</button>
+          <div id="auditOut" class="audit"></div>
+        </div>
+        <div class="card">
+          <h3>Revise</h3>
+          <label class="field">What should have happened?
+            <textarea id="fix" rows="4" placeholder="e.g. When the student asked for the inductive step, it should have asked what they would need to assume, not named the hypothesis."></textarea>
+          </label>
+          <button class="btn ghost" id="revise">Revise the spirance</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="nav-row"><button class="btn ghost" data-go="4">Back</button><span></span></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p><strong>Spirance</strong> · Earned understanding.</p>
+    <p class="meta">Your work is kept in this browser only. Use “Save project” to keep a copy or move it to another device.</p>
+    <p class="meta">© 2026 Fedoruk Publishing · Benjamin D. Fedoruk</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/compile.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
